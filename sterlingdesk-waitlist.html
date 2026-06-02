@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SterlingDesk — Execution Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0e0e0c;
+    --ink-soft: #3a3a35;
+    --ink-muted: #7a7a72;
+    --gold: #b89b5e;
+    --gold-light: #d4b97a;
+    --cream: #f7f4ee;
+    --cream-dark: #ede9e0;
+    --border: rgba(14,14,12,0.12);
+    --border-gold: rgba(184,155,94,0.35);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* LAYOUT */
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* HEADER LINE */
+  .top-rule {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin-bottom: 0;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 0 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .logo span {
+    color: var(--gold);
+  }
+
+  .nav-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 300;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 72px 0 56px;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 400;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-headline {
+    font-size: clamp(42px, 7vw, 64px);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .hero-headline em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin-top: 28px;
+    max-width: 520px;
+    font-style: italic;
+  }
+
+  /* DIVIDER */
+  .ornament {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px 0;
+  }
+
+  .ornament-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border-gold);
+  }
+
+  .ornament-diamond {
+    width: 5px;
+    height: 5px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  /* STATS STRIP */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 56px;
+  }
+
+  .stat {
+    background: var(--cream);
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 36px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-number span {
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 300;
+  }
+
+  /* PROPOSITION */
+  .prop-block {
+    margin-bottom: 56px;
+  }
+
+  .prop-item {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 0 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+
+  .prop-item:first-child {
+    border-top: 1px solid var(--border);
+  }
+
+  .prop-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    padding-top: 4px;
+  }
+
+  .prop-title {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .prop-body {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* MYFXBOOK BADGE */
+  .verification {
+    background: var(--cream-dark);
+    border: 1px solid var(--border-gold);
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 56px;
+  }
+
+  .verify-icon {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .verify-icon svg {
+    width: 16px;
+    height: 16px;
+    stroke: var(--gold);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .verify-text {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .verify-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 2px;
+    font-style: italic;
+  }
+
+  /* WAITLIST FORM */
+  .form-section {
+    margin-bottom: 72px;
+  }
+
+  .form-heading {
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .form-heading em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .form-sub {
+    font-size: 14px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink-muted);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .form-row {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 300;
+  }
+
+  .form-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    border-radius: 0;
+  }
+
+  .form-input::placeholder {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .form-input:focus {
+    border-bottom-color: var(--gold);
+  }
+
+  .form-select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--ink);
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    transition: border-color 0.2s;
+  }
+
+  .form-select:focus {
+    border-bottom-color: var(--gold);
+  }
+
+  .form-select option {
+    background: var(--cream);
+    color: var(--ink);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 32px;
+  }
+
+  .submit-btn {
+    margin-top: 32px;
+    width: 100%;
+    padding: 18px 32px;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    font-weight: 300;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.3s ease;
+    z-index: 0;
+  }
+
+  .submit-btn:hover::after {
+    transform: translateX(0);
+  }
+
+  .submit-btn span {
+    position: relative;
+    z-index: 1;
+  }
+
+  .submit-btn:active {
+    transform: scale(0.99);
+  }
+
+  .form-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    text-align: center;
+    margin-top: 16px;
+    font-weight: 300;
+  }
+
+  /* SUCCESS STATE */
+  .success-state {
+    display: none;
+    text-align: center;
+    padding: 48px 0;
+  }
+
+  .success-icon {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--gold);
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .success-icon svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--gold);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .success-title {
+    font-size: 26px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .success-body {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 300;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+  }
+
+  .footer-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover {
+    color: var(--gold);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up {
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .fade-up:nth-child(1) { animation-delay: 0.1s; }
+  .fade-up:nth-child(2) { animation-delay: 0.2s; }
+  .fade-up:nth-child(3) { animation-delay: 0.35s; }
+  .fade-up:nth-child(4) { animation-delay: 0.5s; }
+
+  .stagger-1 { animation-delay: 0.05s !important; }
+  .stagger-2 { animation-delay: 0.15s !important; }
+  .stagger-3 { animation-delay: 0.25s !important; }
+
+  @media (max-width: 480px) {
+    .page { padding: 0 20px; }
+    .hero { padding: 48px 0 40px; }
+    .stats { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .hero-headline { font-size: 38px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-rule"></div>
+
+<div class="page">
+
+  <nav>
+    <div class="logo">Sterling<span>Desk</span></div>
+    <div class="nav-tag">GBP/USD Execution</div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow fade-up">Private Execution Room</div>
+    <h1 class="hero-headline fade-up">
+      One pair.<br>
+      <em>Absolute precision.</em>
+    </h1>
+    <p class="hero-sub fade-up">
+      A selective, verified approach to GBP/USD trading — fewer signals, higher conviction, consistent results.
+    </p>
+  </section>
+
+  <div class="ornament fade-up">
+    <div class="ornament-line"></div>
+    <div class="ornament-diamond"></div>
+    <div class="ornament-diamond"></div>
+    <div class="ornament-diamond"></div>
+    <div class="ornament-line"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat fade-up stagger-1">
+      <div class="stat-number">95<span>%</span></div>
+      <div class="stat-label">Win Rate</div>
+    </div>
+    <div class="stat fade-up stagger-2">
+      <div class="stat-number">2<span>–</span>3</div>
+      <div class="stat-label">Trades / Month</div>
+    </div>
+    <div class="stat fade-up stagger-3">
+      <div class="stat-number">500<span>€</span></div>
+      <div class="stat-label">Quarterly Access</div>
+    </div>
+  </div>
+
+  <div class="prop-block">
+    <div class="prop-item fade-up">
+      <div class="prop-num">01</div>
+      <div>
+        <div class="prop-title">Surgical selectivity</div>
+        <div class="prop-body">The edge is built on patience. Every entry is deliberate — no filler, no noise. When a signal is sent, it has been validated across every relevant confluence.</div>
+      </div>
+    </div>
+    <div class="prop-item fade-up">
+      <div class="prop-num">02</div>
+      <div>
+        <div class="prop-title">One pair, mastered</div>
+        <div class="prop-body">GBP/USD exclusively. Deep structural understanding of a single instrument produces a different quality of analysis than a broad, scattered approach ever can.</div>
+      </div>
+    </div>
+    <div class="prop-item fade-up">
+      <div class="prop-num">03</div>
+      <div>
+        <div class="prop-title">Quarterly access, deliberately</div>
+        <div class="prop-body">Three months. Long enough to witness the full cycle of the edge. Membership is limited so that signal quality is never diluted by scale.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="verification fade-up">
+    <div class="verify-icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 12l2 2 4-4"/>
+        <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7l-9-5z"/>
+      </svg>
+    </div>
+    <div class="verify-text">
+      <strong>Independently verified on Myfxbook</strong>
+      Track record is live, audited, and publicly available. Performance is not claimed — it is demonstrated.
+    </div>
+  </div>
+
+  <section class="form-section" id="waitlist">
+    <h2 class="form-heading fade-up">Request <em>access.</em></h2>
+    <p class="form-sub fade-up">Spots are limited per quarter. Leave your details and you will be contacted directly when a position opens.</p>
+
+    <div id="form-wrap">
+      <div class="form-row fade-up">
+        <label class="form-label" for="name">Full name</label>
+        <input class="form-input" type="text" id="name" placeholder="Your name" autocomplete="name">
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row fade-up">
+          <label class="form-label" for="email">Email address</label>
+          <input class="form-input" type="email" id="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-row fade-up">
+          <label class="form-label" for="twitter">X / Twitter handle</label>
+          <input class="form-input" type="text" id="twitter" placeholder="@yourhandle">
+        </div>
+      </div>
+
+      <div class="form-row fade-up">
+        <label class="form-label" for="experience">Trading experience</label>
+        <select class="form-select" id="experience">
+          <option value="" disabled selected>Select your level</option>
+          <option value="under1">Under 1 year</option>
+          <option value="1to3">1 – 3 years</option>
+          <option value="3to5">3 – 5 years</option>
+          <option value="5plus">5+ years</option>
+        </select>
+      </div>
+
+      <div class="form-row fade-up">
+        <label class="form-label" for="message">What draws you to SterlingDesk? (optional)</label>
+        <input class="form-input" type="text" id="message" placeholder="A sentence is enough">
+      </div>
+
+      <button class="submit-btn fade-up" id="submit-btn" onclick="handleSubmit()">
+        <span>Request Access →</span>
+      </button>
+
+      <p class="form-note fade-up">
+        Your information is kept private and will never be shared. No spam, ever.
+      </p>
+    </div>
+
+    <div class="success-state" id="success-state">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+      </div>
+      <div class="success-title">You're on the list.</div>
+      <div class="success-body">
+        Your request has been received.<br>
+        You will hear from SterlingDesk directly when a spot becomes available.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand">SterlingDesk © 2024</div>
+    <div class="footer-links">
+      <a href="https://x.com/SterlingDeskFX" target="_blank">X / Twitter</a>
+      <a href="https://www.myfxbook.com/members/SterlingDeskFX/sterling-desk--evaluation-01/11936816" target="_blank">Myfxbook</a>
+      <a href="https://t.me/SterlingDeskJournal" target="_blank">Telegram</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+function handleSubmit() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const experience = document.getElementById('experience').value;
+  const twitter = document.getElementById('twitter').value.trim();
+  const message = document.getElementById('message').value.trim();
+
+  if (!name || !email || !experience) {
+    document.getElementById('name').style.borderBottomColor = !name ? '#c0392b' : '';
+    document.getElementById('email').style.borderBottomColor = !email ? '#c0392b' : '';
+    document.getElementById('experience').style.borderBottomColor = !experience ? '#c0392b' : '';
+    return;
+  }
+
+  const emailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailReg.test(email)) {
+    document.getElementById('email').style.borderBottomColor = '#c0392b';
+    return;
+  }
+
+  fetch('https://formspree.io/f/xgobwowg', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ name, email, experience, twitter, message })
+  });
+
+  document.getElementById('form-wrap').style.display = 'none';
+  const success = document.getElementById('success-state');
+  success.style.display = 'block';
+  success.style.animation = 'fadeUp 0.6s ease forwards';
+}
+
+document.querySelectorAll('.form-input, .form-select').forEach(el => {
+  el.addEventListener('input', () => {
+    el.style.borderBottomColor = '';
+  });
+});
+</script>
+
+</body>
+</html>
